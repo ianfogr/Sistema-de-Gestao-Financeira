@@ -1,33 +1,27 @@
 # Sistema-de-Gestao-Financeira
 
-[![Status](https://img.shields.io/badge/status-[em_desenvolvimento]-yellow)]()
-[![Versão](https://img.shields.io/badge/versão-[0.1.0]-blue)]()
-[![Licença](https://img.shields.io/badge/licença-[acadêmica]-lightgrey)]()
+[![Status](https://img.shields.io/badge/status-MVP-green)]()
+[![Versão](https://img.shields.io/badge/versão-0.1.0-blue)]()
+[![Licença](https://img.shields.io/badge/licença-acadêmica-lightgrey)]()
 
 * **Instituição:** CEUB - Asa Norte
 * **Curso:** Ciência da Computação
 * **Disciplina:** Nome da disciplina
 * **Turma / Semestre:** Turma B, 4º Semestre
 * **Professor(a):** Felippe Pires
-* **Status do projeto:** Protótipo / MVP / Em desenvolvimento / Concluído
+* **Status do projeto:** MVP
 ---
 ## Sumário
 
 - [1. Descrição do projeto](#1-descrição-do-projeto)
 - [2. Funcionalidades](#2-funcionalidades)
-- [3. Demonstração](#3-demonstração)
 - [4. Tecnologias utilizadas](#4-tecnologias-utilizadas)
-- [5. Arquitetura](#5-arquitetura)
 - [6. Organização dos diretórios](#6-organização-dos-diretórios)
 - [7. Participantes](#7-participantes)
 - [8. Como executar](#8-como-executar)
 - [9. Configuração](#9-configuração)
 - [10. Testes](#10-testes)
 - [11. Uso de inteligência artificial](#11-uso-de-inteligência-artificial)
-- [12. Contribuição e fluxo de trabalho](#12-contribuição-e-fluxo-de-trabalho)
-- [13. Histórico de versões](#13-histórico-de-versões)
-- [14. Limitações e próximos passos](#14-limitações-e-próximos-passos)
-- [15. Licença, referências e contato](#15-licença-referências-e-contato)
 
 ---
 
@@ -55,12 +49,14 @@ Para solucionar esse problema, o projeto consiste no desenvolvimento de um siste
 
 | Funcionalidade | Descrição | Status |
 | --- | --- | --- |
-| **Autenticação e Acesso** | Login, logout, recuperação de senha e controle de acesso por perfis. | Implementada |
+| **Autenticação e Acesso** | Login, cadastro, logout, troca de senha e autenticação JWT na API. | Implementada |
 | **Gestão de Contas** | Cadastro e gerenciamento de contas bancárias, cartões e carteiras digitais. | Implementada |
-| **Lançamentos Financeiros** | Registro, edição e exclusão de receitas, despesas e transferências entre contas. | Implementada |
-| **Categorização e Tags** | Organização de despesas e receitas por categorias personalizadas. | Em andamento |
-| **Painel de Controle (Dashboard)** | Gráficos interativos de fluxo de caixa, saldo atual e projeção mensal. | Em andamento |
-| **Relatórios e Exportação** | Geração e exportação de extratos e balanços financeiros em formatos como PDF e CSV. | Planejada |
+| **Lançamentos Financeiros** | Registro, edição, exclusão, busca/filtros avançados e transferências entre contas. | Implementada |
+| **Categorização** | Organização de despesas e receitas por categorias personalizadas. | Implementada |
+| **Orçamento em Cascata** | Regras por prioridade, percentual e teto mensal para distribuir receitas. | Implementada |
+| **Metas e Câmbio (AwesomeAPI)** | Metas em USD com cotação em tempo real, cache local e endpoint `/api/v1/metas/conversao-dolar/`. | Implementada |
+| **Painel de Controle (Dashboard)** | Cards de saldo/receitas/despesas, gráficos por dia e categoria e últimos lançamentos. | Implementada |
+| **Relatórios e Exportação** | Resumo por período e categoria com exportação em CSV. | Implementada |
 | **Alertas e Notificações** | Avisos de contas a pagar e faturas próximas ao vencimento. | Planejada |
 
 ### Requisitos não funcionais
@@ -68,48 +64,46 @@ Para solucionar esse problema, o projeto consiste no desenvolvimento de um siste
 *Restrições de qualidade e especificações técnicas da aplicação:*
 
 - **Desempenho:** Respostas das rotas da API e carregamento do painel em menos de 2 segundos sob condições normais de uso.
-- **Segurança:** Armazenamento de senhas utilizando criptografia de hash (`bcrypt`), proteção contra injeção de dados e uso de tokens JWT para autenticação.
+- **Segurança:** Armazenamento de senhas utilizando criptografia de hash (`bcrypt`), proteção contra injeção de dados via Django ORM e uso de tokens JWT para autenticação na API.
 - **Usabilidade:** Interface totalmente responsiva e intuitiva, adaptada para telas de desktop, tablets e dispositivos móveis.
-- **Disponibilidade e Confiabilidade:** Aplicação estruturada para ambiente acadêmico/local, com suporte a containerização (Docker) para fácil replicação e testes.
+- **Disponibilidade e Confiabilidade:** Aplicação estruturada para ambiente acadêmico/local em Python/Django com banco SQLite e cache local de cotações para fallback.
 ---
 
 ## 4. Tecnologias utilizadas
 
-*Informe as tecnologias de fato usadas no projeto. Remova as linhas que não se aplicarem.*
-
 | Camada | Tecnologia | Versão |
 | --- | --- | --- |
-| Linguagem | Python | [Ex.: 3.12] |
-| Frontend | HTML e CSS | [Ex.: 18] |
-| Backend | Python e Django | [Ex.: 3.x] |
-| Banco de dados | SQLite | [Ex.: 16] |
-| Testes | pytest | [Ex.: 8] |
-| Infraestrutura | GitHub Actions | — |
-| Outras ferramentas | Git e Figma | — |
+| Linguagem | Python | 3.14.0 |
+| Frontend | HTML e CSS | HTML5 / CSS3 |
+| Backend | Django / Django REST Framework | 6.1.4 / 3.18.3 |
+| Banco de dados | SQLite | 3.50.4 |
+| Testes | pytest / pytest-django | 9.2.0 / 4.14.0 |
+| Outras ferramentas | Git e AwesomeAPI | — |
 ---
 ## 6. Organização dos diretórios
 
 ```text
 .
 ├── README.md                 # Documentação principal do projeto
-│ 
-├── docs/                     # Modelagem e demais artefatos técnicos (PDF)
-│   ├── README.pdf            # Índice da pasta docs/
-│   ├── api/
-│   │    └── Contrato_inicial_da_api.pdf
-│   └── modelagem/
-│       ├── Arquitetura e Diagramas UML - Sistema de Gestão Financeira.pdf
-│       │   
-│       └──  Modelo de Dados e Diagrama ER - Sistema de Gestao Financeira.pdf
-
+├── manage.py                 # Utilitário CLI do Django
+├── requirements.txt          # Dependências Python do projeto
+├── .env.example              # Modelo de variáveis de ambiente
+├── config/                   # Configurações globais do projeto Django (settings, urls)
+├── financas/                 # App principal (models, views, services, api, templates, tests)
+└── docs/                     # Modelagem e demais artefatos técnicos (PDF)
+    ├── api/
+    │    └── Contrato inicial da api.pdf
+    └── modelagem/
+        ├── Arquitetura e Diagramas UML - Sistema de Gestão Financeira.pdf
+        └── Modelo de Dados e Diagrama ER - Sistema de Gestao Financeira.pdf
 ```
 
 | Diretório / arquivo | Função |
 | --- | --- |
 | `README.md` | Apresentação do projeto, objetivos, tecnologias e instruções de uso |
-| `docs/` | Artefatos de análise e modelagem em PDF |
-| `docs/modelagem/` | Casos de uso, classes e modelo de dados (diagramas embutidos nos PDFs) |
-| `docs/api/` | Contrato inicial da api |
+| `config/` | Configurações, roteamento principal e WSGI/ASGI do Django |
+| `financas/` | Modelos, views web, API REST (`/api/v1/`), serviços (AwesomeAPI/cascata), templates e testes |
+| `docs/` | Artefatos de análise, contrato de API e modelagem em PDF |
 
 ---
 
@@ -124,6 +118,48 @@ Para solucionar esse problema, o projeto consiste no desenvolvimento de um siste
 | Davi Carneiro da Costa | 22505026 | [frontend] |
 ---
 **Professor(a) responsável:** Felippe Pires
+
+---
+
+## 8. Como executar
+
+```bash
+# 1. Crie e ative o ambiente virtual
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Instale as dependências
+pip install -r requirements.txt
+
+# 3. Aplique as migrations e inicie o servidor
+python manage.py migrate
+python manage.py runserver
+```
+
+Acesse `http://127.0.0.1:8000/` no navegador.
+
+---
+
+## 9. Configuração
+
+Copie o arquivo `.env.example` para `.env` na raiz do projeto se quiser personalizar as variáveis de ambiente (`DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `AWESOMEAPI_BASE_URL`, `AWESOMEAPI_TIMEOUT_SECONDS`). Sem `.env`, o sistema utiliza os padrões locais de desenvolvimento e o banco `db.sqlite3`.
+
+**Endpoints principais da API REST (JWT):**
+- `POST /api/v1/auth/token/` — obtenção do token JWT
+- `GET /api/v1/metas/conversao-dolar/` — metas convertidas em USD via AwesomeAPI (suporta `?Incluir_histórico=true`)
+- `GET /api/v1/resumo-mensal/` — resumo financeiro consolidado do mês
+
+---
+
+## 10. Testes
+
+Execute a suíte de testes automatizados com:
+
+```bash
+pytest -v
+```
+
+---
 
 ## 11. Uso de inteligência artificial
 
