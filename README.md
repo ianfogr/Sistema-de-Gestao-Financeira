@@ -87,6 +87,31 @@ Para solucionar esse problema, o projeto consiste no desenvolvimento de um siste
 | Infraestrutura | GitHub Actions | — |
 | Outras ferramentas | Git e Figma | — |
 ---
+## 6. Organização dos diretórios
+
+```text
+.
+├── README.md                 # Documentação principal do projeto
+│ 
+├── docs/                     # Modelagem e demais artefatos técnicos (PDF)
+│   ├── README.pdf            # Índice da pasta docs/
+│   ├── api/
+│   │    └── Contrato_inicial_da_api.pdf
+│   └── modelagem/
+│       ├── Arquitetura e Diagramas UML - Sistema de Gestão Financeira.pdf
+│       │   
+│       └──  Modelo de Dados e Diagrama ER - Sistema de Gestao Financeira.pdf
+
+```
+
+| Diretório / arquivo | Função |
+| --- | --- |
+| `README.md` | Apresentação do projeto, objetivos, tecnologias e instruções de uso |
+| `docs/` | Artefatos de análise e modelagem em PDF |
+| `docs/modelagem/` | Casos de uso, classes e modelo de dados (diagramas embutidos nos PDFs) |
+| `docs/api/` | Contrato inicial da api |
+
+---
 
 ## 7. Participantes
 
@@ -94,10 +119,11 @@ Para solucionar esse problema, o projeto consiste no desenvolvimento de um siste
 
 | Nome | Matrícula | Função no projeto |
 | --- | --- | --- |
-| Ian Felipe de Oliveira Granato| 22501402 | [Ex.: coordenação / backend / frontend / testes / documentação] |
-| Gabriel Sousa Lima | 22506568 | [Ex.: backend] |
-| Davi Carneiro da Costa | 22505026 | [Ex.: frontend] |
+| Ian Felipe de Oliveira Granato| 22501402 | [coordenação / backend / frontend / testes / documentação] |
+| Gabriel Sousa Lima | 22506568 | [backend / frontend / documentação] |
+| Davi Carneiro da Costa | 22505026 | [frontend] |
 ---
+**Professor(a) responsável:** Felippe Pires
 
 ## 11. Uso de inteligência artificial
 
@@ -117,12 +143,10 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 *Preencha de forma honesta. Se não houve uso de IA, declare explicitamente.*
 
 - **Houve uso de IA neste projeto?** Sim
-- **Ferramentas utilizadas:** Gemini
+- **Ferramentas utilizadas:** Gemini e Copilot
 - **Finalidade:** revisão de texto, geração de esboço de testes, esclarecimento de dúvidas de sintaxe
 - **O que NÃO foi delegado à IA:** nao ha
 ---
 
-
-**Professor(a) responsável:** [Nome completo]
 
 ---
