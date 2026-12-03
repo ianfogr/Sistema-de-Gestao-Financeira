@@ -1,0 +1,107 @@
+{% extends 'financas/base.html' %}
+{% block title %}Lançamentos — FlowCash{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Lançamentos</h1>
+    <p class="page-subtitle">Pesquise e filtre suas receitas, despesas e transferências.</p>
+  </div>
+  <a href="{% url 'lancamento_criar' %}" class="btn btn-primary">+ Novo Lançamento</a>
+</div>
+
+<div class="card">
+  <form method="get" class="filters-bar">
+    <div class="form-group">
+      <label for="q">Busca</label>
+      <input type="text" id="q" name="q" value="{{ filtros.q }}" placeholder="Descrição ou observação...">
+    </div>
+    <div class="form-group">
+      <label for="inicio">Início</label>
+      <input type="date" id="inicio" name="inicio" value="{{ filtros.inicio }}">
+    </div>
+    <div class="form-group">
+      <label for="fim">Fim</label>
+      <input type="date" id="fim" name="fim" value="{{ filtros.fim }}">
+    </div>
+    <div class="form-group">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">
+        <option value="">Todos</option>
+        <option value="RECEITA" {% if filtros.tipo == 'RECEITA' %}selected{% endif %}>Receita</option>
+        <option value="DESPESA" {% if filtros.tipo == 'DESPESA' %}selected{% endif %}>Despesa</option>
+        <option value="TRANSFERENCIA" {% if filtros.tipo == 'TRANSFERENCIA' %}selected{% endif %}>Transferência</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="categoria">Categoria</label>
+      <select id="categoria" name="categoria">
+        <option value="">Todas</option>
+        {% for cat in categorias %}
+          <option value="{{ cat.id }}" {% if filtros.categoria == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="valor_min">Valor mín.</label>
+      <input type="number" step="0.01" id="valor_min" name="valor_min" value="{{ filtros.valor_min }}">
+    </div>
+    <div class="form-group">
+      <label for="valor_max">Valor máx.</label>
+      <input type="number" step="0.01" id="valor_max" name="valor_max" value="{{ filtros.valor_max }}">
+    </div>
+    <div class="actions-inline">
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+      <a href="{% url 'lancamentos_lista' %}" class="btn btn-secondary">Limpar</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th>Categoria</th>
+          <th>Conta</th>
+          <th>Pagamento</th>
+          <th>Tipo</th>
+          <th>Valor</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in lancamentos %}
+          <tr>
+            <td>{{ item.data|date:"d/m/Y" }}</td>
+            <td>{{ item.descricao }}</td>
+            <td>{{ item.categoria.nome|default:"-" }}</td>
+            <td>
+              {{ item.conta.nome }}
+              {% if item.conta_destino %} → {{ item.conta_destino.nome }}{% endif %}
+            </td>
+            <td>{{ item.get_forma_pagamento_display }}</td>
+            <td>
+              <span class="badge {% if item.tipo == 'RECEITA' %}badge-green{% elif item.tipo == 'DESPESA' %}badge-red{% else %}badge-blue{% endif %}">
+                {{ item.get_tipo_display }}
+              </span>
+            </td>
+            <td><strong>R$ {{ item.valor|floatformat:2 }}</strong></td>
+            <td class="actions-inline">
+              <a href="{% url 'lancamento_editar' item.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+              <form method="post" action="{% url 'lancamento_excluir' item.pk %}" onsubmit="return confirm('Excluir este lançamento?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-gray">Nenhum lançamento encontrado com os filtros atuais.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
