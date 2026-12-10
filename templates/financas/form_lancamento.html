@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="form-container">
+    <h2>{% if editar %}Alterar{% else %}Novo{% endif %} Lançamento</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="text-red-600">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% if editar and field.name == 'aplicar_cascata' %}
+            {% else %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-red-600">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" class="btn">Salvar Lançamento</button>
+        <a href="{% url 'listar_lancamentos' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowCash — Gestão Financeira</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            color: #111827;
+        }
+
+        .top-header {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .user-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.95rem;
+        }
+
+        .user-box a {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .main-nav {
+            background-color: #334155;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-nav a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 13px 16px;
+            font-size: 0.95rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .main-nav a:hover, .main-nav a.active {
+            background-color: #475569;
+            color: #ffffff;
+        }
+
+        .main-container {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 24px auto;
+            padding: 0 20px;
+        }
+
+        .content-card {
+            background-color: #ffffff;
+            padding: 28px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .content-card h1, .content-card h2 {
+            color: #1e3a8a;
+            margin-bottom: 14px;
+        }
+
+        .content-card p {
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+
+        .form-container {
+            max-width: 640px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.92rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .text-red-600, .errorlist {
+            color: #dc2626;
+            font-size: 0.85rem;
+            list-style: none;
+            margin-top: 4px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #0B5FFF;
+            color: #ffffff;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .btn:hover { background-color: #084cd6; }
+        .btn-secondary { background-color: #6b7280; }
+        .btn-secondary:hover { background-color: #4b5563; }
+        .btn-danger { background-color: #e53935; }
+        .btn-danger:hover { background-color: #c62828; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            color: #475569;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin: 16px 0 22px 0;
+        }
+
+        .mini-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            background: #f8fafc;
+        }
+
+        .mini-card strong {
+            display: block;
+            font-size: 1.25rem;
+            margin-top: 6px;
+        }
+
+        .text-green { color: #14B86A; }
+        .text-red { color: #E53935; }
+
+        .main-footer {
+            background-color: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            padding: 18px;
+            font-size: 0.9rem;
+            margin-top: auto;
+            border-top: 3px solid #3b82f6;
+        }
+
+        @media (max-width: 600px) {
+            .main-nav ul { flex-direction: column; }
+            .main-nav a {
+                padding: 12px 20px;
+                border-bottom: 1px solid #475569;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="brand-box">
+            <img src="{% static 'images/logo.png' %}" width="36" height="36" alt="Logo" style="border-radius: 6px;">
+            <div class="app-name">FlowCash</div>
+        </div>
+        <div class="user-box">
+            {% if request.user.is_authenticated %}
+                <span>Bem-vindo, <strong>{{ request.user.username }}</strong></span>
+                <a href="{% url 'logout' %}">Sair</a>
+            {% else %}
+                <a href="{% url 'login' %}">Entrar</a>
+                <a href="{% url 'register' %}">Registrar</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% include 'menu.html' %}
+
+    {% include 'messages.html' %}
+
+    <main class="main-container">
+        <section class="content-card">
+            {% block conteudo %}{% endblock %}
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 FlowCash — Sistema de Gestão Financeira Pessoal.</p>
+    </footer>
+
+</body>
+</html>

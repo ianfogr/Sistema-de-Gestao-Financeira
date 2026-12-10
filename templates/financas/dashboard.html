@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+    <h1>Dashboard Financeiro</h1>
+    <p>Período: {{ inicio_mes|date:"d/m/Y" }} até {{ fim_mes|date:"d/m/Y" }}</p>
+
+    {% if cotacao and cotacao.em_cache %}
+        <div class="alert alert-warning">{{ cotacao.alerta }}</div>
+    {% elif erro_cambio %}
+        <div class="alert alert-warning">{{ erro_cambio }}</div>
+    {% endif %}
+
+    <div class="cards-grid">
+        <div class="mini-card">
+            <span>Saldo Atual (Contas)</span>
+            <strong>R$ {{ resumo.saldo_total|floatformat:2 }}</strong>
+        </div>
+        <div class="mini-card">
+            <span>Receitas do Mês</span>
+            <strong class="text-green">R$ {{ resumo.receitas_periodo|floatformat:2 }}</strong>
+        </div>
+        <div class="mini-card">
+            <span>Despesas do Mês</span>
+            <strong class="text-red">R$ {{ resumo.despesas_periodo|floatformat:2 }}</strong>
+        </div>
+        <div class="mini-card">
+            <span>Saldo do Período</span>
+            <strong class="{% if resumo.saldo_periodo >= 0 %}text-green{% else %}text-red{% endif %}">
+                R$ {{ resumo.saldo_periodo|floatformat:2 }}
+            </strong>
+        </div>
+    </div>
+
+    <p>
+        <a href="{% url 'cadastrar_lancamento' %}" class="btn">+ Novo Lançamento</a>
+        <a href="{% url 'relatorios' %}" class="btn btn-secondary">Relatórios & CSV</a>
+    </p>
+
+    <h2>Últimos Lançamentos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Pagamento</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in ultimos_lancamentos %}
+                <tr>
+                    <td>{{ item.data|date:"d/m/Y" }}</td>
+                    <td><a href="{% url 'detalhar_lancamento' item.pk %}">{{ item.descricao }}</a></td>
+                    <td>{{ item.categoria.nome|default:"-" }}</td>
+                    <td>{{ item.get_forma_pagamento_display }}</td>
+                    <td>{{ item.get_tipo_display }}</td>
+                    <td>R$ {{ item.valor|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Nenhum lançamento cadastrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <h2>Metas Internacionais (USD)</h2>
+    {% if cotacao %}
+        <p>Cotação atual: <strong>R$ {{ cotacao.valor_brl|floatformat:2 }}</strong> ({{ cotacao.fonte }})</p>
+    {% endif %}
+    <ul>
+        {% for item in metas_resumo %}
+            <li>
+                <strong>{{ item.meta.titulo }}</strong> —
+                R$ {{ item.meta.progresso_atual_brl|floatformat:2 }}
+                {% if item.convertido_usd != None %}
+                    (US$ {{ item.convertido_usd|floatformat:2 }} / US$ {{ item.meta.valor_alvo_usd|floatformat:2 }} — {{ item.percentual }}%)
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>Nenhuma meta cadastrada.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

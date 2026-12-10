@@ -1,11 +1,9 @@
 from datetime import date
 from decimal import Decimal
 import pytest
-from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from financas.models import AlocacaoCascata, Categoria, MetaPoupanca, RegraCascata
-from financas.services.cascata import aplicar_cascata
-
-User = get_user_model()
+from financas.services import aplicar_cascata
 
 
 @pytest.mark.django_db
@@ -39,7 +37,7 @@ def test_alocacao_cascata_respeita_ordem_e_teto_e_atualiza_meta():
 
     alocacoes = aplicar_cascata(user, Decimal('3000.00'), referencia=date(2026, 12, 3))
     assert len(alocacoes) == 2
-    assert alocacoes[0].valor_alocado == Decimal('500.00')  # limitado pelo teto
+    assert alocacoes[0].valor_alocado == Decimal('500.00')
     assert alocacoes[1].valor_alocado == Decimal('1500.00')
 
     meta.refresh_from_db()

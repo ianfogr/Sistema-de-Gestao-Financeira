@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+    <h1>Relatórios Financeiros</h1>
+
+    <form method="get" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: end;">
+        <div>
+            <label for="inicio">Início</label>
+            <input type="date" id="inicio" name="inicio" class="form-control" value="{{ data_inicio|date:'Y-m-d' }}">
+        </div>
+        <div>
+            <label for="fim">Fim</label>
+            <input type="date" id="fim" name="fim" class="form-control" value="{{ data_fim|date:'Y-m-d' }}">
+        </div>
+        <div>
+            <button type="submit" class="btn">Filtrar</button>
+            <button type="submit" name="export" value="csv" class="btn btn-secondary">Exportar CSV</button>
+        </div>
+    </form>
+
+    <div class="cards-grid">
+        <div class="mini-card">
+            <span>Receitas</span>
+            <strong class="text-green">R$ {{ resumo.receitas_periodo|floatformat:2 }}</strong>
+        </div>
+        <div class="mini-card">
+            <span>Despesas</span>
+            <strong class="text-red">R$ {{ resumo.despesas_periodo|floatformat:2 }}</strong>
+        </div>
+        <div class="mini-card">
+            <span>Saldo do Período</span>
+            <strong>R$ {{ resumo.saldo_periodo|floatformat:2 }}</strong>
+        </div>
+    </div>
+
+    <h2>Totais por Categoria</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in resumo.por_categoria %}
+                <tr>
+                    <td>{{ cat.categoria__nome }}</td>
+                    <td>{{ cat.tipo }}</td>
+                    <td>R$ {{ cat.total|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Nenhum lançamento no período.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

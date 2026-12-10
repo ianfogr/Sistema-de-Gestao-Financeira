@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+    <h1>Lançamentos</h1>
+
+    <form method="get" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: end;">
+        <div>
+            <label for="q">Busca</label>
+            <input type="text" id="q" name="q" class="form-control" value="{{ filtros.q }}" placeholder="Descrição...">
+        </div>
+        <div>
+            <label for="inicio">Início</label>
+            <input type="date" id="inicio" name="inicio" class="form-control" value="{{ filtros.inicio }}">
+        </div>
+        <div>
+            <label for="fim">Fim</label>
+            <input type="date" id="fim" name="fim" class="form-control" value="{{ filtros.fim }}">
+        </div>
+        <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" class="form-control">
+                <option value="">Todos</option>
+                <option value="RECEITA" {% if filtros.tipo == 'RECEITA' %}selected{% endif %}>Receita</option>
+                <option value="DESPESA" {% if filtros.tipo == 'DESPESA' %}selected{% endif %}>Despesa</option>
+                <option value="TRANSFERENCIA" {% if filtros.tipo == 'TRANSFERENCIA' %}selected{% endif %}>Transferência</option>
+            </select>
+        </div>
+        <div>
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria" class="form-control">
+                <option value="">Todas</option>
+                {% for cat in categorias %}
+                    <option value="{{ cat.id }}" {% if filtros.categoria == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn">Filtrar</button>
+            <a href="{% url 'listar_lancamentos' %}" class="btn btn-secondary">Limpar</a>
+        </div>
+    </form>
+
+    <p><a href="{% url 'cadastrar_lancamento' %}" class="btn">+ Novo Lançamento</a></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Conta</th>
+                <th>Pagamento</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in lancamentos %}
+                <tr>
+                    <td>{{ l.data|date:"d/m/Y" }}</td>
+                    <td><a href="{% url 'detalhar_lancamento' l.pk %}">{{ l.descricao }}</a></td>
+                    <td>{{ l.categoria.nome|default:"-" }}</td>
+                    <td>{{ l.conta.nome }}{% if l.conta_destino %} → {{ l.conta_destino.nome }}{% endif %}</td>
+                    <td>{{ l.get_forma_pagamento_display }}</td>
+                    <td>{{ l.get_tipo_display }}</td>
+                    <td>R$ {{ l.valor|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'alterar_lancamento' l.pk %}">Alterar</a> |
+                        <a href="{% url 'excluir_lancamento' l.pk %}">Excluir</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8">Nenhum lançamento encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

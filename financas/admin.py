@@ -1,5 +1,3 @@
-"""Registro dos modelos no Django Admin."""
-
 from django.contrib import admin
 from .models import (
     AlocacaoCascata,
@@ -8,11 +6,9 @@ from .models import (
     CotacaoCambio,
     Lancamento,
     MetaPoupanca,
-    PerfilUsuario,
     RegraCascata,
 )
 
-admin.site.register(PerfilUsuario)
 admin.site.register(Conta)
 admin.site.register(Categoria)
 admin.site.register(Lancamento)

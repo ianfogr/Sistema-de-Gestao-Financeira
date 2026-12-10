@@ -2,35 +2,39 @@ from datetime import date
 from decimal import Decimal
 from unittest.mock import Mock, patch
 import pytest
-from django.contrib.auth import get_user_model
+import requests
+from django.contrib.auth.models import User
 from django.urls import reverse
 from financas.models import Categoria, Conta, Lancamento, MetaPoupanca
 
-User = get_user_model()
-
 
 @pytest.mark.django_db
-def test_cadastro_cria_dados_iniciais_e_acessa_dashboard(client):
-    resp = client.post(
-        reverse('cadastro'),
+def test_registro_e_login_fluxo_professor(client):
+    resp_reg = client.post(
+        reverse('register'),
         {
             'username': 'novo_user',
-            'first_name': 'Novo Usuário',
-            'email': 'novo@example.com',
-            'password1': 'SenhaForte123!',
-            'password2': 'SenhaForte123!',
+            'password': 'SenhaForte123!',
+            'confirm_password': 'SenhaForte123!',
         },
     )
-    assert resp.status_code == 302
-    assert resp.url == reverse('dashboard')
+    assert resp_reg.status_code == 302
+    assert resp_reg.url == reverse('login')
 
     user = User.objects.get(username='novo_user')
     assert Conta.objects.filter(usuario=user).count() == 1
     assert Categoria.objects.filter(usuario=user).count() >= 5
 
+    resp_login = client.post(
+        reverse('login'),
+        {'username': 'novo_user', 'password': 'SenhaForte123!'},
+    )
+    assert resp_login.status_code == 302
+    assert resp_login.url == reverse('dashboard')
+
 
 @pytest.mark.django_db
-def test_fluxo_lancamento_filtros_e_exportacao_csv(client):
+def test_fluxo_lancamento_filtros_confirmacao_exclusao_e_csv(client):
     user = User.objects.create_user(username='maria', password='Password123!')
     conta = Conta.objects.create(usuario=user, nome='Nubank', saldo_inicial=Decimal('500.00'))
     cat = Categoria.objects.create(usuario=user, nome='Alimentação', tipo='DESPESA')
@@ -38,7 +42,7 @@ def test_fluxo_lancamento_filtros_e_exportacao_csv(client):
     client.force_login(user)
 
     resp_create = client.post(
-        reverse('lancamento_criar'),
+        reverse('cadastrar_lancamento'),
         {
             'tipo': 'DESPESA',
             'data': '2026-12-03',
@@ -51,12 +55,18 @@ def test_fluxo_lancamento_filtros_e_exportacao_csv(client):
         },
     )
     assert resp_create.status_code == 302
-    assert Lancamento.objects.filter(usuario=user, descricao='Almoço executivo').exists()
+    lanc = Lancamento.objects.get(usuario=user, descricao='Almoço executivo')
 
     # Filtro por busca
-    resp_list = client.get(reverse('lancamentos_lista'), {'q': 'Almoço'})
+    resp_list = client.get(reverse('listar_lancamentos'), {'q': 'Almoço'})
     assert resp_list.status_code == 200
     assert 'Almoço executivo' in resp_list.content.decode('utf-8')
+
+    # Detalhar e página de confirmação de exclusão (GET)
+    assert client.get(reverse('detalhar_lancamento', args=[lanc.pk])).status_code == 200
+    resp_confirm = client.get(reverse('excluir_lancamento', args=[lanc.pk]))
+    assert resp_confirm.status_code == 200
+    assert 'Tem certeza' in resp_confirm.content.decode('utf-8')
 
     # Exportação CSV
     resp_csv = client.get(
@@ -81,13 +91,25 @@ def test_isolamento_entre_usuarios(client):
     )
 
     client.force_login(user2)
-    resp = client.get(reverse('meta_editar', args=[meta_u1.pk]))
+    resp = client.get(reverse('alterar_meta', args=[meta_u1.pk]))
     assert resp.status_code == 404
 
 
 @pytest.mark.django_db
-def test_metas_view_exibe_alerta_quando_em_cache(client):
+def test_metas_view_exibe_alerta_quando_em_cache_e_dashboard(client):
     user = User.objects.create_user(username='paulo', password='Password123!')
+    conta = Conta.objects.create(usuario=user, nome='Carteira', saldo_inicial=Decimal('200.00'))
+    cat = Categoria.objects.create(usuario=user, nome='Salário', tipo='RECEITA')
+    Lancamento.objects.create(
+        usuario=user,
+        conta=conta,
+        categoria=cat,
+        tipo='RECEITA',
+        descricao='Salário mensal',
+        valor=Decimal('1000.00'),
+        data=date.today(),
+        forma_pagamento='PIX',
+    )
     MetaPoupanca.objects.create(
         usuario=user,
         titulo='Intercâmbio',
@@ -101,41 +123,19 @@ def test_metas_view_exibe_alerta_quando_em_cache(client):
     mock_resp.json.return_value = {
         'USDBRL': {'bid': '5.45', 'create_date': '2026-12-03 10:00:00'}
     }
-    with patch('financas.services.cambio.requests.get', return_value=mock_resp):
-        client.get(reverse('metas_lista'))
+    with patch('financas.services.requests.get', return_value=mock_resp):
+        client.get(reverse('listar_metas'))
 
-    import requests as req_lib
-    with patch('financas.services.cambio.requests.get', side_effect=req_lib.Timeout('offline')):
-        resp = client.get(reverse('metas_lista'))
-
-    assert resp.status_code == 200
-    assert 'cache' in resp.content.decode('utf-8').lower()
-
-
-@pytest.mark.django_db
-def test_dashboard_contas_categorias_cascata_e_perfil(client):
-    user = User.objects.create_user(username='lucas', password='Password123!')
-    conta = Conta.objects.create(usuario=user, nome='Carteira', saldo_inicial=Decimal('200.00'))
-    cat = Categoria.objects.create(usuario=user, nome='Salário', tipo='RECEITA')
-    Lancamento.objects.create(
-        usuario=user,
-        conta=conta,
-        categoria=cat,
-        tipo='RECEITA',
-        descricao='Salário mensal',
-        valor=Decimal('1000.00'),
-        data=date.today(),
-        forma_pagamento='PIX',
-    )
-    client.force_login(user)
-
-    import requests as req_lib
-    with patch('financas.services.cambio.requests.get', side_effect=req_lib.Timeout('offline')):
+    with patch('financas.services.requests.get', side_effect=requests.Timeout('offline')):
+        resp_metas = client.get(reverse('listar_metas'))
         resp_dash = client.get(reverse('dashboard'))
+
+    assert resp_metas.status_code == 200
+    assert 'cache' in resp_metas.content.decode('utf-8').lower()
     assert resp_dash.status_code == 200
     assert 'Salário mensal' in resp_dash.content.decode('utf-8')
-
-    assert client.get(reverse('contas_lista')).status_code == 200
-    assert client.get(reverse('categorias_lista')).status_code == 200
-    assert client.get(reverse('cascata')).status_code == 200
-    assert client.get(reverse('perfil')).status_code == 200
+    assert client.get(reverse('index')).status_code == 200
+    assert client.get(reverse('sobre')).status_code == 200
+    assert client.get(reverse('listar_contas')).status_code == 200
+    assert client.get(reverse('listar_categorias')).status_code == 200
+    assert client.get(reverse('listar_cascata')).status_code == 200

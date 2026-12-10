@@ -1,43 +1,40 @@
-"""Rotas da interface web."""
-
-from django.contrib.auth import views as auth_views
 from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('', views.dashboard_view, name='dashboard'),
-    path(
-        'login/',
-        auth_views.LoginView.as_view(
-            template_name='financas/login.html',
-            redirect_authenticated_user=True,
-        ),
-        name='login',
-    ),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('cadastro/', views.cadastro_view, name='cadastro'),
-    path('perfil/', views.perfil_view, name='perfil'),
+    path('', views.index, name='index'),
+    path('sobre', views.sobre, name='sobre'),
+    path('dashboard', views.dashboard, name='dashboard'),
     # Lançamentos
-    path('lancamentos/', views.lancamentos_lista_view, name='lancamentos_lista'),
-    path('lancamentos/novo/', views.lancamento_criar_view, name='lancamento_criar'),
-    path('lancamentos/<int:pk>/editar/', views.lancamento_editar_view, name='lancamento_editar'),
-    path('lancamentos/<int:pk>/excluir/', views.lancamento_excluir_view, name='lancamento_excluir'),
-    # Categorias
-    path('categorias/', views.categorias_lista_view, name='categorias_lista'),
-    path('categorias/<int:pk>/editar/', views.categoria_editar_view, name='categoria_editar'),
-    path('categorias/<int:pk>/excluir/', views.categoria_excluir_view, name='categoria_excluir'),
+    path('listar_lancamentos', views.listar_lancamentos, name='listar_lancamentos'),
+    path('detalhar_lancamento/<int:id>', views.detalhar_lancamento, name='detalhar_lancamento'),
+    path('cadastrar_lancamento', views.cadastrar_lancamento, name='cadastrar_lancamento'),
+    path('alterar_lancamento/<int:id>', views.alterar_lancamento, name='alterar_lancamento'),
+    path('excluir_lancamento/<int:id>', views.excluir_lancamento, name='excluir_lancamento'),
     # Contas
-    path('contas/', views.contas_lista_view, name='contas_lista'),
-    path('contas/<int:pk>/editar/', views.conta_editar_view, name='conta_editar'),
-    path('contas/<int:pk>/excluir/', views.conta_excluir_view, name='conta_excluir'),
-    # Metas de Poupança
-    path('metas/', views.metas_lista_view, name='metas_lista'),
-    path('metas/<int:pk>/editar/', views.meta_editar_view, name='meta_editar'),
-    path('metas/<int:pk>/excluir/', views.meta_excluir_view, name='meta_excluir'),
-    path('metas/<int:pk>/aportar/', views.meta_aportar_view, name='meta_aportar'),
+    path('listar_contas', views.listar_contas, name='listar_contas'),
+    path('cadastrar_conta', views.cadastrar_conta, name='cadastrar_conta'),
+    path('alterar_conta/<int:id>', views.alterar_conta, name='alterar_conta'),
+    path('excluir_conta/<int:id>', views.excluir_conta, name='excluir_conta'),
+    # Categorias
+    path('listar_categorias', views.listar_categorias, name='listar_categorias'),
+    path('cadastrar_categoria', views.cadastrar_categoria, name='cadastrar_categoria'),
+    path('alterar_categoria/<int:id>', views.alterar_categoria, name='alterar_categoria'),
+    path('excluir_categoria/<int:id>', views.excluir_categoria, name='excluir_categoria'),
+    # Metas
+    path('listar_metas', views.listar_metas, name='listar_metas'),
+    path('cadastrar_meta', views.cadastrar_meta, name='cadastrar_meta'),
+    path('alterar_meta/<int:id>', views.alterar_meta, name='alterar_meta'),
+    path('excluir_meta/<int:id>', views.excluir_meta, name='excluir_meta'),
+    path('aportar_meta/<int:id>', views.aportar_meta, name='aportar_meta'),
     # Orçamento em Cascata
-    path('cascata/', views.cascata_view, name='cascata'),
-    path('cascata/<int:pk>/excluir/', views.regra_cascata_excluir_view, name='regra_cascata_excluir'),
+    path('listar_cascata', views.listar_cascata, name='listar_cascata'),
+    path('cadastrar_cascata', views.cadastrar_cascata, name='cadastrar_cascata'),
+    path('excluir_cascata/<int:id>', views.excluir_cascata, name='excluir_cascata'),
     # Relatórios
-    path('relatorios/', views.relatorios_view, name='relatorios'),
+    path('relatorios', views.relatorios, name='relatorios'),
+    # Fluxo de autenticação
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('register/', views.register_view, name='register'),
 ]

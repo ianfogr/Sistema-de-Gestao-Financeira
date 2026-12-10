@@ -1,0 +1,15 @@
+<nav class="main-nav">
+    <ul>
+        <li><a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Início</a></li>
+        {% if request.user.is_authenticated %}
+            <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{% url 'listar_lancamentos' %}" class="{% if 'lancamento' in request.resolver_match.url_name %}active{% endif %}">Lançamentos</a></li>
+            <li><a href="{% url 'listar_contas' %}" class="{% if 'conta' in request.resolver_match.url_name %}active{% endif %}">Contas</a></li>
+            <li><a href="{% url 'listar_categorias' %}" class="{% if 'categoria' in request.resolver_match.url_name %}active{% endif %}">Categorias</a></li>
+            <li><a href="{% url 'listar_metas' %}" class="{% if 'meta' in request.resolver_match.url_name %}active{% endif %}">Metas & Câmbio</a></li>
+            <li><a href="{% url 'listar_cascata' %}" class="{% if 'cascata' in request.resolver_match.url_name %}active{% endif %}">Cascata</a></li>
+            <li><a href="{% url 'relatorios' %}" class="{% if request.resolver_match.url_name == 'relatorios' %}active{% endif %}">Relatórios</a></li>
+        {% endif %}
+        <li><a href="{% url 'sobre' %}" class="{% if request.resolver_match.url_name == 'sobre' %}active{% endif %}">Sobre</a></li>
+    </ul>
+</nav>

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+    <h1>Bem-vindo ao Sistema de Gestão Financeira (FlowCash)</h1>
+    <p>Organize suas receitas, despesas, contas, orçamento em cascata e metas internacionais em dólar.</p>
+    <br>
+    {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn">Acessar Dashboard</a>
+        <a href="{% url 'listar_lancamentos' %}" class="btn btn-secondary">Ver Lançamentos</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="btn">Entrar</a>
+        <a href="{% url 'register' %}" class="btn btn-secondary">Criar Conta</a>
+    {% endif %}
+{% endblock %}

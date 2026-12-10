@@ -1,96 +1,52 @@
-"""Formulários da interface web do Sistema de Gestão Financeira."""
-
+from decimal import Decimal
 from django import forms
-from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.core.exceptions import ValidationError
 from django.utils import timezone
-from .models import Categoria, Conta, Lancamento, MetaPoupanca, PerfilUsuario, RegraCascata
 
-User = get_user_model()
-
-
-class CadastroUsuarioForm(UserCreationForm):
-    """Formulário de cadastro de novo usuário."""
-
-    first_name = forms.CharField(label='Nome completo', max_length=120, required=True)
-    email = forms.EmailField(label='E-mail', required=True)
-
-    class Meta:
-        model = User
-        fields = ('username', 'first_name', 'email')
-
-    def clean_email(self):
-        email = self.cleaned_data['email'].strip().lower()
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError('Já existe uma conta cadastrada com este e-mail.')
-        return email
-
-
-class PerfilForm(forms.ModelForm):
-    """Edição de dados básicos e preferências do usuário."""
-
-    first_name = forms.CharField(label='Nome', max_length=120, required=True)
-    email = forms.EmailField(label='E-mail', required=True)
-
-    class Meta:
-        model = PerfilUsuario
-        fields = ('moeda_padrao',)
-        labels = {'moeda_padrao': 'Moeda padrão'}
-
-    def __init__(self, *args, usuario=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.usuario = usuario
-        if usuario:
-            self.fields['first_name'].initial = usuario.first_name
-            self.fields['email'].initial = usuario.email
-
-    def save(self, commit=True):
-        perfil = super().save(commit=commit)
-        if self.usuario:
-            self.usuario.first_name = self.cleaned_data['first_name']
-            self.usuario.email = self.cleaned_data['email']
-            if commit:
-                self.usuario.save(update_fields=['first_name', 'email'])
-        return perfil
+from .models import Categoria, Conta, Lancamento, MetaPoupanca, RegraCascata
 
 
 class ContaForm(forms.ModelForm):
-    """Cadastro e edição de contas."""
-
     class Meta:
         model = Conta
-        fields = ('nome', 'tipo', 'moeda', 'saldo_inicial')
+        fields = ['nome', 'tipo', 'moeda', 'saldo_inicial']
+        widgets = {
+            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex.: Nubank'}),
+            'tipo': forms.Select(attrs={'class': 'form-control'}),
+            'moeda': forms.Select(attrs={'class': 'form-control'}),
+            'saldo_inicial': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        }
         labels = {
-            'nome': 'Nome da conta',
+            'nome': 'Nome da Conta',
             'tipo': 'Tipo',
             'moeda': 'Moeda',
-            'saldo_inicial': 'Saldo inicial',
+            'saldo_inicial': 'Saldo Inicial',
         }
 
 
 class CategoriaForm(forms.ModelForm):
-    """Cadastro e edição de categorias."""
-
     class Meta:
         model = Categoria
-        fields = ('nome', 'tipo')
+        fields = ['nome', 'tipo']
+        widgets = {
+            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex.: Alimentação'}),
+            'tipo': forms.Select(attrs={'class': 'form-control'}),
+        }
         labels = {
-            'nome': 'Nome da categoria',
+            'nome': 'Nome da Categoria',
             'tipo': 'Tipo',
         }
 
 
 class LancamentoForm(forms.ModelForm):
-    """Formulário de criação e edição de lançamentos financeiros."""
-
     aplicar_cascata = forms.BooleanField(
-        label='Aplicar regras de orçamento em cascata (somente receitas)',
+        label='Aplicar alocação em cascata (somente receitas)',
         required=False,
     )
 
     class Meta:
         model = Lancamento
-        fields = (
+        fields = [
             'tipo',
             'data',
             'descricao',
@@ -100,26 +56,32 @@ class LancamentoForm(forms.ModelForm):
             'valor',
             'forma_pagamento',
             'observacoes',
-        )
+        ]
+        widgets = {
+            'tipo': forms.Select(attrs={'class': 'form-control'}),
+            'data': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
+            'descricao': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Descrição'}),
+            'conta': forms.Select(attrs={'class': 'form-control'}),
+            'conta_destino': forms.Select(attrs={'class': 'form-control'}),
+            'categoria': forms.Select(attrs={'class': 'form-control'}),
+            'valor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'forma_pagamento': forms.Select(attrs={'class': 'form-control'}),
+            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
         labels = {
             'tipo': 'Tipo',
             'data': 'Data',
             'descricao': 'Descrição',
             'conta': 'Conta',
-            'conta_destino': 'Conta de destino (se transferência)',
+            'conta_destino': 'Conta de Destino (se transferência)',
             'categoria': 'Categoria',
             'valor': 'Valor (R$)',
-            'forma_pagamento': 'Forma de pagamento',
+            'forma_pagamento': 'Forma de Pagamento',
             'observacoes': 'Observações (opcional)',
-        }
-        widgets = {
-            'data': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'observacoes': forms.Textarea(attrs={'rows': 3}),
         }
 
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.usuario = usuario
         if not self.instance.pk and not self.initial.get('data'):
             self.initial['data'] = timezone.localdate()
         if usuario:
@@ -129,44 +91,42 @@ class LancamentoForm(forms.ModelForm):
             self.fields['categoria'].queryset = Categoria.objects.filter(usuario=usuario)
         self.fields['conta_destino'].required = False
         self.fields['categoria'].required = False
-        if self.instance.pk:
-            self.fields['aplicar_cascata'].widget = forms.HiddenInput()
+
+    def clean_valor(self):
+        valor = self.cleaned_data['valor']
+        if valor <= Decimal('0.00'):
+            raise ValidationError('O valor deve ser maior que zero.')
+        return valor
 
 
 class MetaPoupancaForm(forms.ModelForm):
-    """Cadastro e edição de metas de poupança internacionais."""
-
     class Meta:
         model = MetaPoupanca
-        fields = ('titulo', 'valor_alvo_usd', 'progresso_atual_brl', 'data_limite')
-        labels = {
-            'titulo': 'Título da meta',
-            'valor_alvo_usd': 'Valor alvo (US$)',
-            'progresso_atual_brl': 'Valor já guardado (R$)',
-            'data_limite': 'Data limite (opcional)',
-        }
+        fields = ['titulo', 'valor_alvo_usd', 'progresso_atual_brl', 'data_limite']
         widgets = {
-            'data_limite': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'titulo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex.: Viagem aos EUA'}),
+            'valor_alvo_usd': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'progresso_atual_brl': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'data_limite': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
+        }
+        labels = {
+            'titulo': 'Título da Meta',
+            'valor_alvo_usd': 'Valor Alvo (US$)',
+            'progresso_atual_brl': 'Progresso Atual (R$)',
+            'data_limite': 'Data Limite (opcional)',
         }
 
-
-class AporteMetaForm(forms.Form):
-    """Formulário rápido para somar um aporte em R$ em uma meta."""
-
-    valor_brl = forms.DecimalField(
-        label='Valor do aporte (R$)',
-        max_digits=12,
-        decimal_places=2,
-        min_value='0.01',
-    )
+    def clean_valor_alvo_usd(self):
+        valor = self.cleaned_data['valor_alvo_usd']
+        if valor <= Decimal('0.00'):
+            raise ValidationError('O valor alvo deve ser maior que zero.')
+        return valor
 
 
 class RegraCascataForm(forms.ModelForm):
-    """Cadastro e edição de regra de alocação em cascata."""
-
     class Meta:
         model = RegraCascata
-        fields = (
+        fields = [
             'ordem',
             'nome',
             'tipo_destino',
@@ -175,16 +135,25 @@ class RegraCascataForm(forms.ModelForm):
             'percentual',
             'teto_mensal_brl',
             'ativa',
-        )
+        ]
+        widgets = {
+            'ordem': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+            'nome': forms.TextInput(attrs={'class': 'form-control'}),
+            'tipo_destino': forms.Select(attrs={'class': 'form-control'}),
+            'categoria': forms.Select(attrs={'class': 'form-control'}),
+            'meta': forms.Select(attrs={'class': 'form-control'}),
+            'percentual': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'teto_mensal_brl': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        }
         labels = {
-            'ordem': 'Ordem de prioridade',
-            'nome': 'Nome da regra',
-            'tipo_destino': 'Tipo de destino',
-            'categoria': 'Categoria de destino',
-            'meta': 'Meta de destino',
+            'ordem': 'Ordem de Prioridade',
+            'nome': 'Nome da Regra',
+            'tipo_destino': 'Destino',
+            'categoria': 'Categoria',
+            'meta': 'Meta de Poupança',
             'percentual': 'Percentual (%)',
-            'teto_mensal_brl': 'Teto mensal (R$, opcional)',
-            'ativa': 'Regra ativa',
+            'teto_mensal_brl': 'Teto Mensal (R$, opcional)',
+            'ativa': 'Regra Ativa',
         }
 
     def __init__(self, *args, usuario=None, **kwargs):
