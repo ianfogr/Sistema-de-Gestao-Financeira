@@ -199,7 +199,6 @@ _Preencha de forma honesta. Se não houve uso de IA, declare explicitamente._
 - **Houve uso de IA neste projeto?** Sim
 - **Ferramentas utilizadas:** Gemini e Copilot
 - **Finalidade:** revisão de texto, geração de esboço de testes, esclarecimento de dúvidas de sintaxe
-- **O que NÃO foi delegado à IA:** nao ha
 
 ---
 
