@@ -51,9 +51,8 @@ def _parse_date(raw, fallback):
     return fallback
 
 
-# ---------------------------------------------------------------------------
-# Páginas Institucionais e Autenticação (mesmo padrão da aula)
-# ---------------------------------------------------------------------------
+
+# Páginas Institucionais e Autenticação 
 
 def index(request):
     return render(request, 'financas/index.html', {})
